@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安老院資料查詢系統</title>
+    <!-- Awesome Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <style>
+        .element-hidden {
+            display: none !important;
+        }
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #1f2937;
+        }
+        /* Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-height: 100vh;
+        }
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(12px);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .header h1 {
+            color: #111827;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .subtitle {
+            color: #6b7280;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+        }
+        .filter-section {
+            flex: 0 0 25%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: fit-content;
+        }
+        .data-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-y: auto;
+            max-height: 73vh;
+        }
+        /* Filter Form */
+        .filter-form {
+            margin-bottom: 20px;
+        }
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        .filter-group h3 {
+            color: #111827;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-group h3 i {
+            color: #4f46e5;
+        }
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-option input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .filter-option label {
+            font-size: 0.9rem;
+            color: #4b5563;
+            cursor: pointer;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+        /* Data Section Styles */
+        .data-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .data-header h2 {
+            color: #111827;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .data-header .subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .data-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4f46e5;
+            display: block;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+        .accordion-container {
+            margin-top: 20px;
+        }
+        .facility-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .facility-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .facility-header {
+            background: #3da956;
+            color: white;
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .facility-header.active {
+            background: #f5c842;
+            color: black;
+        }
+        .facility-header i {
+            transition: transform 0.3s ease;
+        }
+        .facility-header.collapsed i {
+            transform: rotate(-90deg);
+        }
+        .facility-content {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #374151;
+            width: 150px;
+            flex-shrink: 0;
+        }
+        .info-value {
+            flex: 1;
+            color: #6b7280;
+            word-break: break-word;
+        }
+        .info-value a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        /* Facility specific styles */
+        .facility-icon {
+            color: #4f46e5;
+            margin-right: 8px;
+        }
+        .type-badge {
+            background: #f5c842;
+            color: black;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .type-badge.active {
+            background: #3da956 !important;
+            color: white !important;
+        }
+        /* District group styles */
+        .location-group {
+            margin-bottom: 16px;
+        }
+        .location-header {
+            background: #4f46e5 !important;
+            color: white !important;
+            border-radius: 8px 8px 0 0;
+        }
+        .location-content {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+        }
+        .location-header:hover {
+            background: #4338ca !important;
+        }
+        /* Type group styles */
+        .type-group {
+            margin-bottom: 10px;
+        }
+        .type-header {
+            background: #3b82f6 !important;
+            color: white !important;
+            border-radius: 8px 8px 0 0;
+        }
+        .type-content {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+        }
+        .type-header:hover {
+            background: #2563eb !important;
+        }
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.875rem;
+            padding: 20px;
+            margin-top: auto;
+        }
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+                background: #4f46e5;
+            }
+            .container {
+                gap: 16px;
+            }
+            .header {
+                padding: 16px;
+                border-radius: 12px;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .main-content {
+                flex-direction: column;
+            }
+            .filter-section,
+            .data-section {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+            .data-section {
+                max-height: 400px;
+                padding: 15px;
+            }
+            .data-header h2 {
+                font-size: 1.3rem;
+            }
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            .info-row {
+                flex-direction: column;
+                margin-bottom: 15px;
+            }
+            .info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+            .facility-header {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+            .filter-buttons {
+                flex-direction: column;
+            }
+        }
+        /* Desktop Enhancements */
+        @media (min-width: 1200px) {
+            .data-section {
+                max-height: 600px;
+            }
+        }
+        /* Smooth Transitions */
+        * {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>安老院資料查詢系統</h1>
+            <p class="subtitle">香港社會福利署安老院資料查詢系統</p>
+        </header>
+        <main class="main-content">
+            <section class="filter-section">
+                <div class="filter-form" id="filter-form">
+                    <div class="filter-group">
+                        <h3><i class="fas fa-church"></i>宗教信仰</h3>
+                        <div class="filter-options" id="religious-filter">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <h3><i class="fas fa-utensils"></i>膳食安排</h3>
+                        <div class="filter-options" id="meal-filter">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="filter-buttons">
+                        <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                            <i class="fas fa-filter"></i>套用篩選
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i>重設篩選
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section class="data-section">
+                <div class="data-header">
+                    <h2>安老院列表</h2>
+                    <p class="subtitle">點擊安老院名稱查看更多詳細資訊</p>
+                </div>
+                <div class="data-stats">
+                    <div class="stat-item">
+                        <span id="total-facilities" class="stat-value">0</span>
+                        <span class="stat-label">安老院總數</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="total-districts" class="stat-value">0</span>
+                        <span class="stat-label">地區數目</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="total-types" class="stat-value">0</span>
+                        <span class="stat-label">服務類型</span>
+                    </div>
+                </div>
+                <div class="accordion-container" id="accordion-container">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>正在加載安老院資料...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="footer">
+            <p>安老院資料查詢系統 | 資料來源: 香港社會福利署 | 最後更新: <span id="last-update"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // 定義數據源 - 社會福利署安老院資料
+        const DATA_SOURCE_URL = 'https://cors-anywhere.herokuapp.com/http://elderlyinfo.swd.gov.hk/sites/ltc-swd/files/rche_rsp_list.xml';
+        const CORS_ANYWHERE = 'https://cors-anywhere.herokuapp.com/';
+        
+        // 全局變量
+        let allServiceUnits = [];
+        let filteredServiceUnits = [];
+        let religiousOptions = new Set();
+        let mealOptions = new Set();
+        let selectedReligious = new Set();
+        let selectedMeals = new Set();
+
+        // 初始化應用
+        document.addEventListener('DOMContentLoaded', function () {
+            loadServiceUnitData();
+        });
+
+        async function loadServiceUnitData() {
+            try {
+                const response = await fetch(DATA_SOURCE_URL);
+                const xmlText = await response.text();
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+                
+                // 解析XML數據
+                const serviceUnits = xmlDoc.querySelectorAll('serviceUnit');
+                allServiceUnits = [];
+                
+                serviceUnits.forEach(unit => {
+                    const serviceUnit = {
+                        nameTChinese: unit.querySelector('nameTChinese')?.textContent || '',
+                        districtTChinese: unit.querySelector('districtTChinese')?.textContent || '',
+                        typeTChinese: unit.querySelector('typeTChinese')?.textContent || '',
+                        religiousTChinese: unit.querySelector('religiousTChinese')?.textContent || '',
+                        mealProvisionTChinese: unit.querySelector('mealProvisionTChinese')?.textContent || '',
+                        nameEnglish: unit.querySelector('nameEnglish')?.textContent || '',
+                        addressTChinese: unit.querySelector('addressTChinese')?.textContent || '',
+                        telephoneNumber: unit.querySelector('telephoneNumber')?.textContent || '',
+                        addTelephoneNumber: unit.querySelector('addTelephoneNumber')?.textContent || '',
+                        faxNumber: unit.querySelector('faxNumber')?.textContent || '',
+                        accreditationTChinese: unit.querySelector('accreditationTChinese')?.textContent || '',
+                        convictionRecordTChinese: unit.querySelector('convictionRecordTChinese')?.textContent || ''
+                    };
+                    
+                    allServiceUnits.push(serviceUnit);
+                    
+                    // 收集篩選選項
+                    if (serviceUnit.religiousTChinese) {
+                        religiousOptions.add(serviceUnit.religiousTChinese);
+                    }
+                    if (serviceUnit.mealProvisionTChinese) {
+                        mealOptions.add(serviceUnit.mealProvisionTChinese);
+                    }
+                });
+                
+                // 更新最後更新時間
+                const lastUpdate = xmlDoc.querySelector('lastUpdateTime')?.textContent || '';
+                document.getElementById('last-update').textContent = lastUpdate;
+                
+                // 初始化篩選選項
+                initializeFilterOptions();
+                
+                // 顯示所有數據
+                filteredServiceUnits = [...allServiceUnits];
+                updateStatistics();
+                updateFacilitiesList(filteredServiceUnits);
+                
+                showNotification(`成功加載 ${allServiceUnits.length} 間安老院資料`, 'success');
+                
+            } catch (error) {
+                console.error('加載數據時出錯:', error);
+                // 嘗試使用 CORS Anywhere
+                try {
+                    const corsResponse = await fetch(CORS_ANYWHERE + 'http://elderlyinfo.swd.gov.hk/sites/ltc-swd/files/rche_rsp_list.xml');
+                    const xmlText = await corsResponse.text();
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+                    
+                    const serviceUnits = xmlDoc.querySelectorAll('serviceUnit');
+                    allServiceUnits = [];
+                    
+                    serviceUnits.forEach(unit => {
+                        const serviceUnit = {
+                            nameTChinese: unit.querySelector('nameTChinese')?.textContent || '',
+                            districtTChinese: unit.querySelector('districtTChinese')?.textContent || '',
+                            typeTChinese: unit.querySelector('typeTChinese')?.textContent || '',
+                            religiousTChinese: unit.querySelector('religiousTChinese')?.textContent || '',
+                            mealProvisionTChinese: unit.querySelector('mealProvisionTChinese')?.textContent || '',
+                            nameEnglish: unit.querySelector('nameEnglish')?.textContent || '',
+                            addressTChinese: unit.querySelector('addressTChinese')?.textContent || '',
+                            telephoneNumber: unit.querySelector('telephoneNumber')?.textContent || '',
+                            addTelephoneNumber: unit.querySelector('addTelephoneNumber')?.textContent || '',
+                            faxNumber: unit.querySelector('faxNumber')?.textContent || '',
+                            accreditationTChinese: unit.querySelector('accreditationTChinese')?.textContent || '',
+                            convictionRecordTChinese: unit.querySelector('convictionRecordTChinese')?.textContent || ''
+                        };
+                        
+                        allServiceUnits.push(serviceUnit);
+                        
+                        if (serviceUnit.religiousTChinese) {
+                            religiousOptions.add(serviceUnit.religiousTChinese);
+                        }
+                        if (serviceUnit.mealProvisionTChinese) {
+                            mealOptions.add(serviceUnit.mealProvisionTChinese);
+                        }
+                    });
+                    
+                    const lastUpdate = xmlDoc.querySelector('lastUpdateTime')?.textContent || '';
+                    document.getElementById('last-update').textContent = lastUpdate;
+                    
+                    initializeFilterOptions();
+                    filteredServiceUnits = [...allServiceUnits];
+                    updateStatistics();
+                    updateFacilitiesList(filteredServiceUnits);
+                    
+                    showNotification(`成功加載 ${allServiceUnits.length} 間安老院資料 (使用 CORS Anywhere)`, 'success');
+                    
+                } catch (corsError) {
+                    console.error('CORS Anywhere 也失敗:', corsError);
+                    document.getElementById('accordion-container').innerHTML =
+                        '<div class="no-data"><i class="fas fa-exclamation-triangle"></i><p>加載數據時出錯，請稍後再試</p></div>';
+                    showNotification('加載數據時出錯，請稍後再試', 'error');
+                }
+            }
+        }
+
+        function initializeFilterOptions() {
+            // 初始化宗教信仰篩選
+            const religiousFilter = document.getElementById('religious-filter');
+            religiousFilter.innerHTML = '';
+            Array.from(religiousOptions).sort().forEach(option => {
+                if (option && option.trim() !== '') {
+                    const optionId = 'religious-' + option.replace(/[^\w]/g, '-');
+                    religiousFilter.innerHTML += `
+                        <div class="filter-option">
+                            <input type="checkbox" id="${optionId}" value="${option}" checked>
+                            <label for="${optionId}">${option}</label>
+                        </div>
+                    `;
+                    selectedReligious.add(option);
+                }
+            });
+
+            // 初始化膳食安排篩選
+            const mealFilter = document.getElementById('meal-filter');
+            mealFilter.innerHTML = '';
+            Array.from(mealOptions).sort().forEach(option => {
+                if (option && option.trim() !== '') {
+                    const optionId = 'meal-' + option.replace(/[^\w]/g, '-');
+                    mealFilter.innerHTML += `
+                        <div class="filter-option">
+                            <input type="checkbox" id="${optionId}" value="${option}" checked>
+                            <label for="${optionId}">${option}</label>
+                        </div>
+                    `;
+                    selectedMeals.add(option);
+                }
+            });
+
+            // 添加篩選器事件監聽
+            document.querySelectorAll('#religious-filter input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectedReligious.add(this.value);
+                    } else {
+                        selectedReligious.delete(this.value);
+                    }
+                });
+            });
+
+            document.querySelectorAll('#meal-filter input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectedMeals.add(this.value);
+                    } else {
+                        selectedMeals.delete(this.value);
+                    }
+                });
+            });
+        }
+
+        function applyFilters() {
+            filteredServiceUnits = allServiceUnits.filter(unit => {
+                const religiousMatch = selectedReligious.size === 0 || selectedReligious.has(unit.religiousTChinese);
+                const mealMatch = selectedMeals.size === 0 || selectedMeals.has(unit.mealProvisionTChinese);
+                return religiousMatch && mealMatch;
+            });
+            
+            updateStatistics();
+            updateFacilitiesList(filteredServiceUnits);
+            showNotification(`已篩選出 ${filteredServiceUnits.length} 間安老院`, 'info');
+        }
+
+        function resetFilters() {
+            // 重置所有選項為選中
+            document.querySelectorAll('#religious-filter input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            document.querySelectorAll('#meal-filter input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            
+            // 重置選中集合
+            selectedReligious = new Set(Array.from(religiousOptions));
+            selectedMeals = new Set(Array.from(mealOptions));
+            
+            // 顯示所有數據
+            filteredServiceUnits = [...allServiceUnits];
+            updateStatistics();
+            updateFacilitiesList(filteredServiceUnits);
+            showNotification('已重設所有篩選條件', 'success');
+        }
+
+        function updateStatistics() {
+            const totalFacilities = filteredServiceUnits.length;
+            const districts = new Set(filteredServiceUnits.map(unit => unit.districtTChinese));
+            const types = new Set(filteredServiceUnits.flatMap(unit => 
+                unit.typeTChinese ? unit.typeTChinese.split(';').filter(t => t) : []
+            ));
+            
+            document.getElementById('total-facilities').textContent = totalFacilities;
+            document.getElementById('total-districts').textContent = districts.size;
+            document.getElementById('total-types').textContent = types.size;
+        }
+
+        function updateFacilitiesList(serviceUnits) {
+            const container = document.getElementById('accordion-container');
+            
+            if (serviceUnits.length === 0) {
+                container.innerHTML = '<div class="no-data"><i class="fas fa-home"></i><p>沒有找到符合條件的安老院</p></div>';
+                return;
+            }
+
+            // 按地區和服務類型分組
+            const groupedByDistrictAndType = {};
+            
+            serviceUnits.forEach(unit => {
+                const district = unit.districtTChinese || '未分類地區';
+                const types = unit.typeTChinese ? unit.typeTChinese.split(';').filter(t => t) : ['未分類服務'];
+                
+                if (!groupedByDistrictAndType[district]) {
+                    groupedByDistrictAndType[district] = {};
+                }
+                
+                types.forEach(type => {
+                    if (!groupedByDistrictAndType[district][type]) {
+                        groupedByDistrictAndType[district][type] = [];
+                    }
+                    groupedByDistrictAndType[district][type].push(unit);
+                });
+            });
+
+            // 對地區進行排序
+            const sortedDistricts = Object.keys(groupedByDistrictAndType).sort();
+            
+            let accordionHTML = '';
+            
+            sortedDistricts.forEach((district, districtIndex) => {
+                const districtData = groupedByDistrictAndType[district];
+                const sortedTypes = Object.keys(districtData).sort();
+                
+                // 計算該地區總數
+                let districtTotal = 0;
+                sortedTypes.forEach(type => {
+                    districtTotal += districtData[type].length;
+                });
+                
+                accordionHTML += `
+                    <div class="location-group" data-district="${district}">
+                        <div class="facility-item">
+                            <div class="facility-header location-header" onclick="toggleLocationGroup('${district}')">
+                                <div>
+                                    <i class="fas fa-map-marker-alt" style="margin-right: 8px;"></i>
+                                    <span>${districtIndex + 1}. ${district} (${districtTotal}間)</span>
+                                </div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="location-${district}" class="location-content" style="display:none">
+                `;
+                
+                sortedTypes.forEach((type, typeIndex) => {
+                    const units = districtData[type];
+                    
+                    accordionHTML += `
+                        <div class="type-group" data-type="${type}">
+                            <div class="facility-item type-header" onclick="toggleTypeGroup('${district}-${type}')">
+                                <div>
+                                    <i class="fas fa-tag" style="margin-right: 8px;"></i>
+                                    <span>${type} (${units.length}間)</span>
+                                </div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="type-${district}-${type}" class="type-content" style="display:none">
+                    `;
+                    
+                    units.forEach((unit, unitIndex) => {
+                        const unitId = `unit-${districtIndex}-${typeIndex}-${unitIndex}`;
+                        accordionHTML += `
+                            <div class="facility-item" id="${unitId}" style="margin-bottom: 8px;">
+                                <div class="facility-header" onclick="toggleFacility('${unitId}')">
+                                    <div>
+                                        <i class="fas fa-home facility-icon"></i>
+                                        <span>${unit.nameTChinese}</span>
+                                        ${unit.accreditationTChinese === '是' ? '<span class="type-badge" style="background:#3da956">已認證</span>' : ''}
+                                    </div>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div id="content-${unitId}" class="facility-content" style="display:none;">
+                                    <div class="info-row">
+                                        <div class="info-label">英文名稱</div>
+                                        <div class="info-value">${unit.nameEnglish || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">地區</div>
+                                        <div class="info-value">${unit.districtTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">服務類型</div>
+                                        <div class="info-value">${unit.typeTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">宗教信仰</div>
+                                        <div class="info-value">${unit.religiousTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">膳食安排</div>
+                                        <div class="info-value">${unit.mealProvisionTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">地址</div>
+                                        <div class="info-value">${unit.addressTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">電話</div>
+                                        <div class="info-value">${unit.telephoneNumber || '未提供'}${unit.addTelephoneNumber ? `<br>${unit.addTelephoneNumber}` : ''}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">傳真</div>
+                                        <div class="info-value">${unit.faxNumber || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">認可資格</div>
+                                        <div class="info-value">${unit.accreditationTChinese || '未提供'}</div>
+                                    </div>
+                                    <div class="info-row">
+                                        <div class="info-label">定罪紀錄</div>
+                                        <div class="info-value">${unit.convictionRecordTChinese || '未提供'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    accordionHTML += `
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                accordionHTML += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = accordionHTML;
+        }
+
+        function toggleLocationGroup(locationId) {
+            const locationContent = document.getElementById(`location-${locationId}`);
+            const header = locationContent.previousElementSibling;
+            const icon = header.querySelector('.fa-chevron-down, .fa-chevron-up');
+            if (locationContent.style.display === 'none') {
+                locationContent.style.display = 'block';
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                locationContent.style.display = 'none';
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+
+        function toggleTypeGroup(typeId) {
+            const typeContent = document.getElementById(`type-${typeId}`);
+            const header = typeContent.previousElementSibling;
+            const icon = header.querySelector('.fa-chevron-down, .fa-chevron-up');
+            if (typeContent.style.display === 'none') {
+                typeContent.style.display = 'block';
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                typeContent.style.display = 'none';
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+
+        function toggleFacility(id) {
+            const content = document.getElementById(`content-${id}`);
+            const header = content.previousElementSibling;
+            const icon = header.querySelector('.fa-chevron-down, .fa-chevron-up');
+            if (content.style.display === 'none') {
+                header.classList.add("active");
+                header.querySelector(".type-badge")?.classList.add("active");
+                content.style.display = 'block';
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                header.classList.remove("active");
+                header.querySelector(".type-badge")?.classList.remove("active");
+                content.style.display = 'none';
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            Object.assign(notification.style, {
+                position: 'fixed',
+                bottom: '20px',
+                right: '20px',
+                backgroundColor: type === 'success' ? '#10b981' : '#3b82f6',
+                color: 'white',
+                padding: '12px 20px',
+                borderRadius: '8px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                zIndex: '3000',
+                animation: 'slideIn 0.3s ease-out'
+            });
+
+            document.body.appendChild(notification);
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // 首次加載顯示教程
+        if (!localStorage.getItem('nursingHomeTutorialShown')) {
+            setTimeout(() => {
+                alert("歡迎使用安老院資料查詢系統！\n\n• 使用左側篩選器按宗教信仰和膳食安排篩選安老院\n• 點擊安老院名稱可展開/收起詳細資訊\n• 安老院按地區和服務類型分組顯示\n• 綠色標籤表示該安老院已獲得認證");
+                localStorage.setItem('nursingHomeTutorialShown', 'true');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
